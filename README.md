@@ -2,26 +2,27 @@
 
 ## Overview
 
-I deployed a Windows 11 Enterprise workstation with Windows Autopilot and managed it through Microsoft Intune. I used a standard account for daily work and activated the Intune Administrator role through Microsoft Entra Privileged Identity Management for a support request.
+I built a **Modern Workplace** environment to manage and secure a Windows 11 Enterprise workstation from initial setup through ongoing maintenance. I used **Windows Autopilot** to provision the device and **Microsoft Intune** to apply six configuration profiles, deploy three required applications, and manage Windows updates and drivers.
 
-The main question was whether a user signing in to **SharePoint Online** from a Windows browser would need both multifactor authentication (MFA) and a compliant device. Microsoft Entra's **What If** simulation identified both requirements. The workstation met **all three Intune compliance policies**, including the policy that evaluates machine risk in Microsoft Defender for Endpoint.
+I applied **Zero Trust** principles to both administration and user access. I used a standard account for daily work and activated the Intune Administrator role through Microsoft Entra Privileged Identity Management (PIM) for a support request, with a two-hour limit. I configured Conditional Access to require multifactor authentication (MFA) and a compliant device for Office 365. The workstation passed **all three Intune compliance policies**, including the machine risk check based on Microsoft Defender for Endpoint data.
 
-[View the SharePoint test](docs/06-compliance-and-conditional-access/README.md) · [Check device compliance](images/compliance/04-compliant.png) · [See the BitLocker backup record](images/security/12-key-backup.png)
+[View the Autopilot deployment](docs/02-windows-autopilot/README.md) · [Check device compliance](images/compliance/04-compliant.png) · [See the BitLocker backup record](images/security/12-key-backup.png)
 
 ## Architecture Diagram
 
 ```mermaid
 flowchart TD
     AP["Windows Autopilot"] -->|Provisions| PC["Windows 11 Enterprise"]
-    IM["Microsoft Intune"] -->|Apps and security policies| PC
-    PC -->|Device health| DC["Intune compliance"]
+    IM["Microsoft Intune"] -->|Configuration, apps, security and updates| PC
+    IM -->|Compliance policies| DC["Intune compliance"]
+    PC -->|Device health| DC
     MD["Defender for Endpoint"] -->|Machine risk| DC
     DC -->|Compliance status| CA["Entra Conditional Access"]
     ID["Microsoft Entra ID"] -->|User and MFA| CA
-    CA -->|Access requirements| SP["SharePoint Online"]
+    CA -->|Access requirements| O365["Office 365"]
 ```
 
-The diagram follows the signals used in the SharePoint scenario. Intune evaluates the workstation's configuration and machine risk. Conditional Access combines the resulting compliance status with the user's authentication requirements.
+Intune manages the workstation and evaluates its compliance using Windows security settings and the risk level reported by Defender for Endpoint. Microsoft Entra Conditional Access uses that compliance status alongside the user's authentication status when evaluating access to Office 365.
 
 ## Tech Stack & Core Competencies
 
